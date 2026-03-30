@@ -9,7 +9,7 @@
 
 ## 실행 방법
 
-링크: https://github.com/BitnooriLee/HoleInOne
+링크: https://holeinone-tau.vercel.app/
 
 
 ## 파일 구조
