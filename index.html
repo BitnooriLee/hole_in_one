@@ -196,7 +196,7 @@
                 id="copyKakao"
                 class="flex-1 rounded-2xl bg-emerald-600 text-white py-2.5 font-medium active:scale-[0.99] transition"
               >
-                카톡 공유용 텍스트 복사
+                정산 결과 공유하기
               </button>
             </div>
             <p id="copyMsg" class="text-xs text-slate-500 mt-2 h-4"></p>
@@ -345,6 +345,13 @@
                 </span>
               </div>
               <p id="diagnosisText" class="text-sm text-slate-600 mt-2">값을 입력하고 진단해보세요.</p>
+              <button
+                id="copyDistanceKakao"
+                class="mt-3 w-full rounded-2xl bg-emerald-600 text-white py-2.5 text-sm font-medium active:scale-[0.99] transition"
+              >
+                비거리 결과 공유 하기
+              </button>
+              <p id="distanceCopyMsg" class="text-xs text-slate-500 mt-2 h-4"></p>
             </div>
           </div>
 
@@ -578,7 +585,7 @@
       </main>
       <footer class="pt-3 pb-1 text-center space-y-1">
         <p class="text-[11px] text-slate-400">Copyright 2026 Hole In One. All rights reserved.</p>
-        <a href="./privacy.html" class="text-[11px] text-slate-400 hover:text-emerald-600 transition-colors">Privacy Policy</a>
+        <button id="openPrivacyModal" class="text-[11px] text-slate-400 hover:text-emerald-600 transition-colors">Privacy Policy</button>
       </footer>
       </div>
     </div>
@@ -641,6 +648,34 @@
           지금 업데이트
         </button>
         <button id="updateLater" class="rounded-2xl bg-slate-100 text-slate-600 px-3 py-2 text-sm">나중에</button>
+      </div>
+    </div>
+    <div
+      id="privacyModal"
+      class="hidden fixed inset-0 z-40 bg-slate-900/40 px-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="privacyModalTitle"
+    >
+      <div class="max-w-md mx-auto mt-24 rounded-3xl bg-white p-6 shadow-sm border border-slate-200">
+        <div class="flex items-start justify-between gap-3">
+          <h3 id="privacyModalTitle" class="text-base font-semibold text-slate-800">개인정보처리방침</h3>
+          <button id="closePrivacyModal" class="text-slate-400 hover:text-slate-600 text-lg leading-none">×</button>
+        </div>
+        <div class="mt-3 text-sm text-slate-600 leading-6 space-y-2">
+          <p>
+            본 서비스는 데이터를 서버에 저장하지 않으며 브라우저의 로컬 스토리지만 사용합니다.
+            회원가입, 전화번호, 주민등록번호와 같은 민감한 개인정보를 별도로 수집하지 않습니다.
+          </p>
+          <p>
+            정산 기록과 사용자 설정 정보는 이용자의 기기 내 저장소(localStorage)에만 보관되며,
+            브라우저 기록 삭제 또는 서비스 내 기록 삭제 기능으로 언제든지 제거할 수 있습니다.
+          </p>
+          <p>
+            개인정보 관련 문의:
+            <a href="mailto:jsmjota@naver.com" class="text-emerald-600 underline underline-offset-2">jsmjota@naver.com</a>
+          </p>
+        </div>
       </div>
     </div>
 
@@ -716,6 +751,8 @@
         animatedDistance: $("animatedDistance"),
         gradeBadge: $("gradeBadge"),
         diagnosisText: $("diagnosisText"),
+        copyDistanceKakao: $("copyDistanceKakao"),
+        distanceCopyMsg: $("distanceCopyMsg"),
         quizArea: $("quizArea"),
         quizProgress: $("quizProgress"),
         installBanner: $("installBanner"),
@@ -724,6 +761,9 @@
         updateToast: $("updateToast"),
         updateNow: $("updateNow"),
         updateLater: $("updateLater"),
+        openPrivacyModal: $("openPrivacyModal"),
+        privacyModal: $("privacyModal"),
+        closePrivacyModal: $("closePrivacyModal"),
       };
       let deferredInstallPrompt = null;
       let waitingWorker = null;
@@ -803,6 +843,8 @@
         const { total, per } = calculateBill(true);
         const dynamicRows = getDynamicExtraRows();
         const dynamicExtraTotal = dynamicRows.reduce((sum, row) => sum + row.amount, 0);
+        const shareUrl = window.location.href;
+        const shareTitle = "홀인원 라운딩 정산서";
         const dynamicLines =
           dynamicRows.length > 0
             ? dynamicRows.map((row) => `   - ${row.name}: ${formatWon(row.amount)}`).join("\n") + "\n"
@@ -818,13 +860,74 @@
           `➕ 추가 항목 합계: ${formatWon(dynamicExtraTotal)}\n` +
           `💰 총액: ${formatWon(total)}\n` +
           `✅ 1인당: ${formatWon(per)}\n\n` +
-          `좋은 라운드였어요! 다음에도 즐골해요 🙌`;
+          `좋은 라운드였어요! 다음에도 즐골해요 🙌\n` +
+          `정산기 바로가기 👉 ${shareUrl}`;
+
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: shareTitle,
+              text,
+              url: shareUrl,
+            });
+            el.copyMsg.textContent = "공유창을 열었습니다.";
+            return;
+          } catch (error) {
+            if (error && error.name === "AbortError") {
+              el.copyMsg.textContent = "공유가 취소되었습니다.";
+              return;
+            }
+          }
+        }
 
         try {
           await navigator.clipboard.writeText(text);
-          el.copyMsg.textContent = "정산서 텍스트가 복사되었습니다.";
+          el.copyMsg.textContent = "공유 시트를 지원하지 않아 텍스트를 복사했습니다.";
         } catch {
           el.copyMsg.textContent = "복사에 실패했습니다. 브라우저 권한을 확인해주세요.";
+        }
+      }
+
+      async function copyDistanceShareText() {
+        const gender = el.gender.value === "male" ? "남성" : "여성";
+        const age = Math.max(1, safeNum(el.age.value));
+        const distance = Math.max(0, safeNum(el.distance.value));
+        const grade = el.gradeBadge.textContent.trim() || "진단 전";
+        const diagnosis = el.diagnosisText.textContent.trim();
+        const shareUrl = window.location.href;
+        const shareTitle = "홀인원 비거리 진단 결과";
+        const text =
+          `🏌️ 홀인원 비거리 진단 결과\n\n` +
+          `성별/나이: ${gender} · ${age}세\n` +
+          `7번 아이언: ${distance}m\n` +
+          `등급: ${grade}\n` +
+          `코멘트: ${diagnosis}\n\n` +
+          `나도 진단해보기 👉 ${shareUrl}`;
+
+        // 모바일 공유 시트를 우선 사용하고, 미지원 환경은 클립보드 복사로 폴백합니다.
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: shareTitle,
+              text,
+              url: shareUrl,
+            });
+            el.distanceCopyMsg.textContent = "공유창을 열었습니다.";
+            return;
+          } catch (error) {
+            // 사용자가 공유를 취소한 경우에는 별도 오류 메시지를 보여주지 않습니다.
+            if (error && error.name === "AbortError") {
+              el.distanceCopyMsg.textContent = "공유가 취소되었습니다.";
+              return;
+            }
+          }
+        }
+
+        try {
+          await navigator.clipboard.writeText(text);
+          el.distanceCopyMsg.textContent = "공유 시트를 지원하지 않아 텍스트를 복사했습니다.";
+        } catch {
+          el.distanceCopyMsg.textContent = "복사에 실패했습니다. 브라우저 권한을 확인해주세요.";
         }
       }
 
@@ -1084,6 +1187,20 @@
         });
       }
 
+      function setupPrivacyModal() {
+        el.openPrivacyModal.addEventListener("click", () => {
+          el.privacyModal.classList.remove("hidden");
+        });
+        el.closePrivacyModal.addEventListener("click", () => {
+          el.privacyModal.classList.add("hidden");
+        });
+        el.privacyModal.addEventListener("click", (event) => {
+          if (event.target === el.privacyModal) {
+            el.privacyModal.classList.add("hidden");
+          }
+        });
+      }
+
       function addExtraItemField() {
         extraItemSeq += 1;
         const row = document.createElement("div");
@@ -1125,6 +1242,7 @@
         setupUpdateToast();
         setupFaqAccordions();
         setupSeoAccordion();
+        setupPrivacyModal();
         bindTabs();
 
         [el.people, el.caddie, el.cart, el.meal, el.extra].forEach((input) => {
@@ -1139,6 +1257,7 @@
         });
 
         el.diagnoseBtn.addEventListener("click", diagnoseDistance);
+        el.copyDistanceKakao.addEventListener("click", copyDistanceShareText);
 
         calculateBill(false);
         renderHistory();
