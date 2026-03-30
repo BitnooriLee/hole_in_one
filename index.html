@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hole In One | 골프 유틸리티</title>
+    <meta
+      name="description"
+      content="골프 라운딩 정산, 비거리 진단, 골프 에티켓 퀴즈를 한 번에 제공하는 미니멀 골프 유틸리티 웹 서비스"
+    />
+    <meta
+      name="keywords"
+      content="골프 정산, 캐디비 계산, 카트비 계산, 골프 비거리, 7번 아이언, 골프 에티켓 퀴즈"
+    />
+    <meta property="og:title" content="Hole In One | 골프 유틸리티" />
+    <meta
+      property="og:description"
+      content="스마트 정산기, AI 비거리 진단, 골린이 에티켓 퀴즈를 한 곳에서"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#f8fafc" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="나이스샷" />
+    <link id="manifestLink" rel="manifest" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "sans-serif"],
+            },
+            keyframes: {
+              fadeInUp: {
+                "0%": { opacity: "0", transform: "translateY(8px)" },
+                "100%": { opacity: "1", transform: "translateY(0)" },
+              },
+            },
+            animation: {
+              fadeInUp: "fadeInUp 220ms ease-out",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      .tab-panel {
+        display: none;
+      }
+      .tab-panel.active {
+        display: block;
+        animation: fadeInUp 220ms ease-out;
+      }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "홀인원",
+        "applicationCategory": "SportsApplication",
+        "operatingSystem": "Web",
+        "description": "골프 라운딩 정산, 비거리 진단, 골프 에티켓 퀴즈를 한 번에 제공하는 골프 유틸리티 웹앱",
+        "inLanguage": "ko-KR",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "KRW"
+        },
+        "featureList": [
+          "스마트 정산기",
+          "AI 비거리 진단",
+          "골린이 에티켓 퀴즈",
+          "PWA 설치 및 오프라인 지원"
+        ]
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "골프 정산 시 유류비는 어떻게 계산하나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "팀별 로컬룰로 운전자 부담 기준을 먼저 정한 뒤 1/N 정산에 반영하는 방식을 권장합니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "7번 아이언 평균 비거리는 얼마인가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "일반적으로 남성 130~140m, 여성 80~100m 구간이 자주 사용되는 기준입니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "PWA 설치 방법은 무엇인가요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "페이지 하단 설치 안내에서 설치 버튼을 누르면 홈 화면에 앱처럼 추가해 사용할 수 있습니다."
+            }
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body class="bg-slate-50 text-slate-800 min-h-screen">
+    <div class="max-w-md mx-auto px-4 pb-28 pt-6">
+      <div class="bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+      <header class="mb-6">
+        <h1 class="text-2xl font-semibold tracking-tight">Hole In One</h1>
+        <p class="text-sm text-slate-500 mt-1">오늘의 라운딩, 깔끔한 정산이 '굿샷'을 완성합니다</p>
+      </header>
+
+      <main>
+        <section id="tab-calc" class="tab-panel active space-y-4">
+          <div class="bg-white rounded-3xl shadow-sm p-5">
+            <h2 class="text-lg font-semibold text-emerald-600">💸 스마트 정산기</h2>
+            <p class="text-sm text-slate-500 mt-1">실시간 1인당 정산 금액 계산</p>
+
+            <div class="mt-4 space-y-3">
+              <label class="block">
+                <span class="text-sm text-slate-600">인원수</span>
+                <input
+                  id="people"
+                  type="number"
+                  min="1"
+                  value="4"
+                  class="mt-1 w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                />
+              </label>
+              <label class="block">
+                <span class="text-sm text-slate-600">캐디비 (원)</span>
+                <input
+                  id="caddie"
+                  type="number"
+                  min="0"
+                  value="150000"
+                  class="mt-1 w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                />
+              </label>
+              <label class="block">
+                <span class="text-sm text-slate-600">카트비 (원)</span>
+                <input
+                  id="cart"
+                  type="number"
+                  min="0"
+                  value="100000"
+                  class="mt-1 w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                />
+              </label>
+              <label class="block">
+                <span class="text-sm text-slate-600">식사비 (원)</span>
+                <input
+                  id="meal"
+                  type="number"
+                  min="0"
+                  value="0"
+                  class="mt-1 w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                />
+              </label>
+              <label class="block">
+                <span class="text-sm text-slate-600">기타 비용 (원)</span>
+                <input
+                  id="extra"
+                  type="number"
+                  min="0"
+                  value="0"
+                  class="mt-1 w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                />
+              </label>
+              <div>
+                <div id="extraItems" class="space-y-2"></div>
+                <button
+                  id="addExtraItem"
+                  type="button"
+                  class="mt-2 text-sm font-medium text-emerald-600"
+                >
+                  + 항목 추가
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-5 rounded-2xl bg-emerald-50 px-4 py-3">
+              <p class="text-sm text-slate-600">1인당 정산 금액</p>
+              <p id="perPerson" class="text-2xl font-bold text-emerald-600">0원</p>
+              <p id="totalAmount" class="text-xs text-slate-500 mt-1">총액 0원</p>
+            </div>
+
+            <div class="mt-4 flex gap-2">
+              <button
+                id="copyKakao"
+                class="flex-1 rounded-2xl bg-emerald-600 text-white py-2.5 font-medium active:scale-[0.99] transition"
+              >
+                카톡 공유용 텍스트 복사
+              </button>
+            </div>
+            <p id="copyMsg" class="text-xs text-slate-500 mt-2 h-4"></p>
+          </div>
+
+          <div class="bg-white rounded-3xl shadow-sm p-5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-semibold">최근 정산 기록</h3>
+              <button id="clearHistory" class="text-xs text-slate-500">전체 삭제</button>
+            </div>
+            <ul id="historyList" class="mt-3 space-y-2 text-sm text-slate-600"></ul>
+          </div>
+
+          <article class="rounded-3xl bg-slate-100 border border-slate-200 p-5">
+            <h3 class="text-base font-semibold text-slate-800">매너 있는 골프 정산법</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-6">
+              라운드가 끝난 뒤 분위기를 가장 쉽게 망치는 지점은 스코어가 아니라 정산입니다. 그래서 잘 치는 골퍼보다 같이
+              돌기 편한 골퍼가 되려면, 돈을 다루는 태도부터 정리해두는 것이 중요합니다. 팀마다 조금씩 문화가 다르지만
+              공통된 원칙은 단순합니다. 항목을 투명하게 공유하고, 계산 기준을 라운드 시작 전에 합의하고, 마무리는 최대한
+              빠르게 끝내는 것입니다. 특히 단체 라운드나 차량 이동이 있는 경우에는 톨비, 유류비, 식대, 간식비가 뒤섞여
+              혼란이 생기기 쉬우므로, 정산 기준을 메모로 남겨 두면 불필요한 오해를 막을 수 있습니다.
+            </p>
+            <div class="mt-4 space-y-3 text-sm text-slate-700">
+              <div>
+                <p class="font-medium text-slate-800">1) 캐디비 봉투 준비 에티켓</p>
+                <ul class="list-disc pl-5 mt-1 space-y-1">
+                  <li>캐디비는 가능하면 현금으로 준비하고, 신권 또는 깔끔한 지폐를 봉투에 넣어 전달하세요.</li>
+                  <li>누가 전달할지 미리 정해두면 계산 시점에 우왕좌왕하지 않습니다.</li>
+                  <li>팁을 별도로 드리는 팀이라면 기준(예: 서비스 만족 시 추가금)을 사전 합의하세요.</li>
+                </ul>
+              </div>
+              <div>
+                <p class="font-medium text-slate-800">2) N분의 1 계산과 라운드업 처리 팁</p>
+                <ul class="list-disc pl-5 mt-1 space-y-1">
+                  <li>1원 단위까지 나누면 송금이 번거로우니 100원 또는 1,000원 단위로 올림 처리 기준을 통일하세요.</li>
+                  <li>예: 48,230원이라면 48,500원 또는 49,000원으로 맞춰 송금 속도를 높입니다.</li>
+                  <li>남는 금액은 다음 커피값으로 쓰거나 캐디 간식비로 활용하면 모두가 편합니다.</li>
+                </ul>
+              </div>
+              <div>
+                <p class="font-medium text-slate-800">3) 톨비·유류비 정산 로컬룰</p>
+                <ul class="list-disc pl-5 mt-1 space-y-1">
+                  <li>운전자 배려 차원에서 톨비는 제외하거나, 유류비를 반영하되 운전자 본인 부담을 줄이는 방식이 많습니다.</li>
+                  <li>카풀 인원이 다르면 차량별 정산 후 전체 합산 여부를 먼저 정하세요.</li>
+                  <li>도착 후 기준이 바뀌면 감정이 상하므로 출발 전 단톡 공지 한 줄이 가장 강력한 예방책입니다.</li>
+                </ul>
+              </div>
+              <div>
+                <p class="font-medium text-slate-800">4) 정산 타이밍과 공유 방식</p>
+                <ul class="list-disc pl-5 mt-1 space-y-1">
+                  <li>식사 직후 또는 귀가 전까지 금액을 공유하면 누락이 줄고 회수율이 높습니다.</li>
+                  <li>정산 링크와 함께 항목별 총액을 올리면 투명성이 올라가고 재확인 문의가 줄어듭니다.</li>
+                  <li>입금 완료 표시(예: 이름 뒤 체크)를 남겨두면 다음 라운드 때도 신뢰가 쌓입니다.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="mt-5 border-t border-slate-200 pt-4">
+              <p class="text-sm font-semibold text-slate-800">자주 묻는 질문 (FAQ)</p>
+              <div class="mt-2 space-y-2">
+                <div class="rounded-2xl bg-white border border-slate-200">
+                  <button type="button" class="faq-toggle w-full text-left px-4 py-3 flex items-center justify-between" aria-expanded="false">
+                    <span class="text-sm font-medium text-slate-700">Q. 1/N 계산에서 100원 단위와 1,000원 단위 중 무엇이 좋나요?</span>
+                    <span class="faq-icon text-slate-400">+</span>
+                  </button>
+                  <div class="faq-answer hidden px-4 pb-3 text-sm text-slate-600">
+                    소규모 모임은 100원 단위, 인원이 많거나 송금 속도를 중시하면 1,000원 단위가 좋습니다. 핵심은 라운드 시작 전에 기준을 합의하는 것입니다.
+                  </div>
+                </div>
+                <div class="rounded-2xl bg-white border border-slate-200">
+                  <button type="button" class="faq-toggle w-full text-left px-4 py-3 flex items-center justify-between" aria-expanded="false">
+                    <span class="text-sm font-medium text-slate-700">Q. 운전한 사람의 유류비를 완전히 제외해도 괜찮을까요?</span>
+                    <span class="faq-icon text-slate-400">+</span>
+                  </button>
+                  <div class="faq-answer hidden px-4 pb-3 text-sm text-slate-600">
+                    팀 문화에 따라 다르지만, 완전 제외 또는 일부만 반영 중 하나를 미리 정하면 갈등이 줄어듭니다. 출발 전에 단톡 공지로 남기는 것이 가장 안전합니다.
+                  </div>
+                </div>
+                <div class="rounded-2xl bg-white border border-slate-200">
+                  <button type="button" class="faq-toggle w-full text-left px-4 py-3 flex items-center justify-between" aria-expanded="false">
+                    <span class="text-sm font-medium text-slate-700">Q. 정산 공유는 언제 하는 게 가장 깔끔한가요?</span>
+                    <span class="faq-icon text-slate-400">+</span>
+                  </button>
+                  <div class="faq-answer hidden px-4 pb-3 text-sm text-slate-600">
+                    식사 직후나 귀가 전이 가장 좋습니다. 기억이 선명할 때 항목과 총액을 함께 공유하면 누락과 재질문이 크게 줄어듭니다.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section id="tab-distance" class="tab-panel space-y-4">
+          <div class="bg-white rounded-3xl shadow-sm p-5">
+            <h2 class="text-lg font-semibold text-emerald-600">🏌️‍♂️ AI 비거리 진단</h2>
+            <p class="text-sm text-slate-500 mt-1">7번 아이언 기준으로 내 등급 확인</p>
+
+            <div class="mt-4 space-y-3">
+              <label class="block">
+                <span class="text-sm text-slate-600">성별</span>
+                <select
+                  id="gender"
+                  class="mt-1 w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                >
+                  <option value="male">남</option>
+                  <option value="female">여</option>
+                </select>
+              </label>
+              <label class="block">
+                <span class="text-sm text-slate-600">나이</span>
+                <input
+                  id="age"
+                  type="number"
+                  min="1"
+                  value="30"
+                  class="mt-1 w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                />
+              </label>
+              <label class="block">
+                <span class="text-sm text-slate-600">7번 아이언 비거리 (m)</span>
+                <input
+                  id="distance"
+                  type="number"
+                  min="1"
+                  value="130"
+                  class="mt-1 w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                />
+              </label>
+            </div>
+
+            <button
+              id="diagnoseBtn"
+              class="mt-4 w-full rounded-2xl bg-emerald-600 text-white py-2.5 font-medium active:scale-[0.99] transition"
+            >
+              진단하기
+            </button>
+
+            <div class="mt-4 rounded-2xl bg-slate-50 px-4 py-3">
+              <p class="text-sm text-slate-500">진단 결과</p>
+              <p class="text-3xl font-bold text-emerald-600"><span id="animatedDistance">0</span>m</p>
+              <div class="mt-2">
+                <span
+                  id="gradeBadge"
+                  class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold bg-slate-200 text-slate-700"
+                >
+                  대기 중
+                </span>
+              </div>
+              <p id="diagnosisText" class="text-sm text-slate-600 mt-2">값을 입력하고 진단해보세요.</p>
+            </div>
+          </div>
+
+          <article class="rounded-3xl bg-slate-100 border border-slate-200 p-5">
+            <h3 class="text-base font-semibold text-slate-800">슬라이스 교정과 비거리 늘리는 7가지 원리</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-6">
+              비거리는 단순 근력의 결과가 아니라 에너지 전달 효율의 결과입니다. 같은 힘을 써도 클럽 페이스 각도, 스윙 궤도,
+              체중 이동 순서, 임팩트 타점이 달라지면 탄도와 스핀이 크게 달라지고 결과적으로 슬라이스가 심해지거나 거리가
+              급격히 줄어듭니다. 특히 초중급자는 팔로만 휘두르는 습관 때문에 코어 회전과 지면 반력이 충분히 전달되지 않는
+              경우가 많습니다. 아래 원리를 루틴으로 만들면 힘을 덜 쓰고도 안정적으로 10~20m 개선을 노릴 수 있습니다.
+            </p>
+            <ul class="list-disc pl-5 mt-4 space-y-2 text-sm text-slate-700 leading-6">
+              <li>
+                <span class="font-medium text-slate-800">원리 1 | 스윗 스팟 컨택 우선:</span> 헤드 속도를 올리기 전에 페이스
+                중앙 타점을 높이세요. 미스 히트 1회가 좋은 스윙 3회의 이득을 상쇄할 수 있습니다.
+              </li>
+              <li>
+                <span class="font-medium text-slate-800">원리 2 | 지면 반력 활용:</span> 다운스윙 전환에서 왼발(우타 기준)
+                지면을 눌러 하체가 회전의 시작점을 만들어야 상체와 팔이 자연스럽게 따라옵니다.
+              </li>
+              <li>
+                <span class="font-medium text-slate-800">원리 3 | 코어 주도 회전:</span> 어깨만 돌리면 팔이 늦게 따라와
+                페이스가 열리기 쉽습니다. 배꼽과 흉추가 먼저 회전하는 느낌으로 릴리즈 타이밍을 맞추세요.
+              </li>
+              <li>
+                <span class="font-medium text-slate-800">원리 4 | 인-아웃 궤도 점검:</span> 심한 아웃-인 궤도는 슬라이스
+                회전을 키웁니다. 얼라인먼트 스틱으로 목표선 대비 클럽 경로를 주기적으로 체크하세요.
+              </li>
+              <li>
+                <span class="font-medium text-slate-800">원리 5 | 적정 탄도와 스핀:</span> 낮고 강한 공만 추구하면 캐리 손실이
+                큽니다. 7번 아이언은 안정적인 최고점과 낙하각을 확보해야 실제 비거리가 늘어납니다.
+              </li>
+              <li>
+                <span class="font-medium text-slate-800">원리 6 | 장비 매칭:</span> 헤드 스피드가 느린데 하드한 샤프트를 쓰면
+                임팩트 효율이 떨어집니다. 볼도 2피스/3피스 특성을 비교해 자신에게 맞는 조합을 찾으세요.
+              </li>
+              <li>
+                <span class="font-medium text-slate-800">원리 7 | 데이터 기반 루틴:</span> 한 번에 스윙 전체를 바꾸지 말고
+                주간 목표를 하나만 두세요. 비거리, 방향 편차, 미스 유형을 기록하면 개선 속도가 빨라집니다.
+              </li>
+            </ul>
+            <p class="text-sm text-slate-600 mt-4 leading-6">
+              핵심은 “강하게”보다 “정확하고 반복 가능하게”입니다. 정타율이 올라가면 슬라이스 빈도가 먼저 줄고, 그다음 비거리가
+              따라 올라옵니다. 자신의 평균 데이터와 비교하면서 단계적으로 교정하면 부상 위험도 낮고, 라운드에서 재현되는 스윙을
+              만들 수 있습니다.
+            </p>
+            <div class="mt-5 border-t border-slate-200 pt-4">
+              <p class="text-sm font-semibold text-slate-800">자주 묻는 질문 (FAQ)</p>
+              <div class="mt-2 space-y-2">
+                <div class="rounded-2xl bg-white border border-slate-200">
+                  <button type="button" class="faq-toggle w-full text-left px-4 py-3 flex items-center justify-between" aria-expanded="false">
+                    <span class="text-sm font-medium text-slate-700">Q. 슬라이스를 먼저 잡아야 하나요, 비거리를 먼저 늘려야 하나요?</span>
+                    <span class="faq-icon text-slate-400">+</span>
+                  </button>
+                  <div class="faq-answer hidden px-4 pb-3 text-sm text-slate-600">
+                    대부분은 슬라이스 교정이 먼저입니다. 방향 편차가 줄면 정타율이 오르고, 그 다음 단계에서 비거리 증가가 더 안정적으로 나타납니다.
+                  </div>
+                </div>
+                <div class="rounded-2xl bg-white border border-slate-200">
+                  <button type="button" class="faq-toggle w-full text-left px-4 py-3 flex items-center justify-between" aria-expanded="false">
+                    <span class="text-sm font-medium text-slate-700">Q. 지면 반력은 어떤 느낌으로 연습하면 쉬울까요?</span>
+                    <span class="faq-icon text-slate-400">+</span>
+                  </button>
+                  <div class="faq-answer hidden px-4 pb-3 text-sm text-slate-600">
+                    다운스윙 시작에 왼발로 바닥을 누르며 골반이 먼저 열리는 느낌을 익히세요. 과한 점프가 아니라 체중이 앞발로 실리는 압력 변화를 만드는 것이 포인트입니다.
+                  </div>
+                </div>
+                <div class="rounded-2xl bg-white border border-slate-200">
+                  <button type="button" class="faq-toggle w-full text-left px-4 py-3 flex items-center justify-between" aria-expanded="false">
+                    <span class="text-sm font-medium text-slate-700">Q. 볼이나 샤프트 교체만으로 거리 향상이 가능한가요?</span>
+                    <span class="faq-icon text-slate-400">+</span>
+                  </button>
+                  <div class="faq-answer hidden px-4 pb-3 text-sm text-slate-600">
+                    가능합니다. 다만 장비는 스윙과 맞아야 효과가 납니다. 피팅 데이터(볼 스피드, 스핀량, 런치각)를 함께 보고 조정해야 체감 향상이 큽니다.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section id="tab-quiz" class="tab-panel space-y-4">
+          <div class="bg-white rounded-3xl shadow-sm p-5">
+            <h2 class="text-lg font-semibold text-emerald-600">📝 골린이 에티켓 퀴즈</h2>
+            <p class="text-sm text-slate-500 mt-1">30문제로 확인하는 나의 골프 매너 지수</p>
+
+            <div id="quizArea" class="mt-4">
+              <p class="text-sm text-slate-500">문제를 불러오는 중...</p>
+            </div>
+            <div class="mt-4 h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div id="quizProgress" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <article class="rounded-3xl bg-slate-100 border border-slate-200 p-5">
+            <h3 class="text-base font-semibold text-slate-800">골프 초보가 반드시 알아야 할 필수 룰/용어 요약</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-6">
+              첫 라운드에서 가장 긴장되는 지점은 스윙보다 룰과 매너입니다. 규칙을 완벽하게 암기할 필요는 없지만, 자주 부딪히는
+              상황의 기본 원칙만 알아도 진행 속도와 팀 분위기가 크게 좋아집니다. 아래 내용은 초보 골퍼가 실제 필드에서 가장 많이
+              질문하는 항목을 중심으로 정리한 핵심 체크리스트입니다.
+            </p>
+            <div class="mt-4 space-y-3 text-sm text-slate-700">
+              <div>
+                <p class="font-medium text-slate-800">1) OB와 해저드(페널티 구역) 차이</p>
+                <ul class="list-disc pl-5 mt-1 space-y-1">
+                  <li>OB(Out of Bounds)는 코스 밖으로 간 공으로, 일반적으로 1벌타 후 원래 자리 기준 재플레이가 기본입니다.</li>
+                  <li>해저드(페널티 구역)는 빨간/노란 말뚝 구역으로, 규정된 드롭 옵션을 선택해 플레이를 이어갈 수 있습니다.</li>
+                  <li>둘 다 벌타가 붙지만 재개 방식이 다르므로 말뚝 색과 경계 표시를 먼저 확인하세요.</li>
+                </ul>
+              </div>
+              <div>
+                <p class="font-medium text-slate-800">2) 그린 위 마킹 매너</p>
+                <ul class="list-disc pl-5 mt-1 space-y-1">
+                  <li>공을 집기 전에는 반드시 볼마커를 먼저 내려 위치를 표시합니다.</li>
+                  <li>다른 플레이어 퍼팅 라인(공과 홀컵 사이)은 밟지 않는 것이 기본 매너입니다.</li>
+                  <li>마커가 타인 라인에 걸리면 동반자 요청에 따라 한 클럽헤드 길이 옆으로 이동 후 복귀합니다.</li>
+                </ul>
+              </div>
+              <div>
+                <p class="font-medium text-slate-800">3) 컨시드 기준과 커뮤니케이션</p>
+                <ul class="list-disc pl-5 mt-1 space-y-1">
+                  <li>컨시드는 매치플레이 문화에서 주로 쓰이며, 스트로크 플레이에서는 임의 컨시드가 원칙적으로 제한됩니다.</li>
+                  <li>친선 라운드에서 적용하더라도 “그거 오케이”처럼 명확한 말로 의사표시를 해야 혼선이 없습니다.</li>
+                  <li>애매한 거리일수록 기준(예: 퍼터 그립 길이 이내)을 라운드 시작 전에 합의하세요.</li>
+                </ul>
+              </div>
+              <div>
+                <p class="font-medium text-slate-800">4) 욕 안 먹는 진행 매너 핵심</p>
+                <ul class="list-disc pl-5 mt-1 space-y-1">
+                  <li>차례가 오기 전에 클럽 선택, 거리 확인, 장갑 착용을 미리 끝내면 슬로우 플레이를 크게 줄일 수 있습니다.</li>
+                  <li>벙커샷 후 고무래 정리, 디봇 복구, 볼마크 수리는 실력과 무관하게 반드시 지켜야 할 기본입니다.</li>
+                  <li>동반자 샷 때는 시야와 소음을 배려하고, 좋은 샷에는 짧은 칭찬으로 팀 분위기를 살리세요.</li>
+                </ul>
+              </div>
+            </div>
+            <p class="text-sm text-slate-600 mt-4 leading-6">
+              룰은 벌타를 줄이는 도구이기도 하지만, 동시에 함께 즐기기 위한 약속입니다. 위 항목만 숙지해도 “처음인데도 매너
+              좋다”는 평가를 듣기 쉽고, 라운드 경험이 훨씬 편안해집니다.
+            </p>
+            <div class="mt-5 border-t border-slate-200 pt-4">
+              <p class="text-sm font-semibold text-slate-800">자주 묻는 질문 (FAQ)</p>
+              <div class="mt-2 space-y-2">
+                <div class="rounded-2xl bg-white border border-slate-200">
+                  <button type="button" class="faq-toggle w-full text-left px-4 py-3 flex items-center justify-between" aria-expanded="false">
+                    <span class="text-sm font-medium text-slate-700">Q. OB와 페널티 구역이 헷갈릴 때 가장 먼저 뭘 봐야 하나요?</span>
+                    <span class="faq-icon text-slate-400">+</span>
+                  </button>
+                  <div class="faq-answer hidden px-4 pb-3 text-sm text-slate-600">
+                    경계 말뚝과 로컬룰 표지판을 먼저 보세요. 흰 말뚝은 보통 OB, 빨강/노랑은 페널티 구역이며 플레이 재개 옵션이 다릅니다.
+                  </div>
+                </div>
+                <div class="rounded-2xl bg-white border border-slate-200">
+                  <button type="button" class="faq-toggle w-full text-left px-4 py-3 flex items-center justify-between" aria-expanded="false">
+                    <span class="text-sm font-medium text-slate-700">Q. 컨시드는 친선 라운드에서 자유롭게 해도 되나요?</span>
+                    <span class="faq-icon text-slate-400">+</span>
+                  </button>
+                  <div class="faq-answer hidden px-4 pb-3 text-sm text-slate-600">
+                    친선에서는 가능하지만, 시작 전에 기준을 합의하고 명확히 선언해야 합니다. 공식 스트로크 경기에서는 규정이 다르므로 임의 적용에 주의하세요.
+                  </div>
+                </div>
+                <div class="rounded-2xl bg-white border border-slate-200">
+                  <button type="button" class="faq-toggle w-full text-left px-4 py-3 flex items-center justify-between" aria-expanded="false">
+                    <span class="text-sm font-medium text-slate-700">Q. 초보가 가장 빨리 칭찬받는 매너 한 가지는?</span>
+                    <span class="faq-icon text-slate-400">+</span>
+                  </button>
+                  <div class="faq-answer hidden px-4 pb-3 text-sm text-slate-600">
+                    플레이 속도 배려입니다. 차례 전에 준비하고, 벙커 정리와 볼마크 수리를 습관화하면 실력과 무관하게 좋은 인상을 남길 수 있습니다.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+        <section class="mt-8 rounded-3xl bg-slate-50 border border-slate-200 p-6">
+          <button
+            id="seoAccordionToggle"
+            type="button"
+            class="w-full flex items-center justify-between gap-2 text-left"
+            aria-expanded="false"
+            aria-controls="seoAccordionBody"
+          >
+            <h2 class="text-sm font-semibold text-slate-800 truncate">홀인원: 골퍼를 위한 필수 유틸리티</h2>
+            <span id="seoAccordionIcon" class="text-slate-400 text-base leading-none shrink-0">+</span>
+          </button>
+          <div id="seoAccordionBody" class="hidden mt-5 space-y-5">
+          <section class="space-y-2">
+            <h3 class="text-base font-semibold text-emerald-600">소개</h3>
+            <p class="text-sm text-slate-600 leading-6">
+              골프 정산을 빠르게 끝내는 라운딩 필수 앱, 나이스샷은 초보부터 상급자까지 모두를 위한 스마트 골프 계산기입니다.
+              복잡한 가입 절차 없이 접속 즉시 캐디비, 카트비, 식사비, 기타 비용을 정리하고 스마트 스코어 관리 흐름으로
+              라운드 후 정산 시간을 줄일 수 있습니다. 골린이 탈출을 돕는 비거리 진단과 에티켓 학습 기능까지 한 화면에서
+              제공해 실전 라운딩 준비와 복기까지 자연스럽게 이어집니다.
+            </p>
+          </section>
+          <section class="space-y-2">
+            <h3 class="text-base font-semibold text-emerald-600">라운딩 후 정산부터 비거리 진단까지</h3>
+            <ul class="list-disc pl-5 text-sm text-slate-600 leading-6 space-y-1">
+              <li>캐디비 계산과 카트비 1/N 정산을 자동 처리하고, 카톡 정산 문구 복사로 동반자에게 즉시 공유할 수 있습니다.</li>
+              <li>식사비, 유류비, 톨비 같은 추가 비용도 항목별로 나눠 입력해 실제 지출에 맞는 골프 정산 방법을 만들 수 있습니다.</li>
+              <li>7번 아이언 평균 비거리 기준으로 AI 비거리 진단을 제공해 현재 수준을 빠르게 파악하고 연습 방향을 잡을 수 있습니다.</li>
+              <li>골프 에티켓 퀴즈로 라운드에서 바로 쓰는 매너와 룰을 익혀 실수는 줄이고 플레이 만족도는 높일 수 있습니다.</li>
+            </ul>
+          </section>
+          <section class="space-y-2">
+            <h3 class="text-base font-semibold text-emerald-600">더 즐거운 골프 생활을 위한 매너 가이드</h3>
+            <ul class="list-disc pl-5 text-sm text-slate-600 leading-6 space-y-1">
+              <li>골프장 매너의 핵심은 플레이 속도와 배려입니다. 차례 전 준비, 벙커 정리, 볼마크 수리만 지켜도 인상이 달라집니다.</li>
+              <li>캐디피 봉투 에티켓은 깔끔한 현금 준비와 전달 타이밍 합의가 포인트이며, 정산 갈등을 줄이는 가장 쉬운 방법입니다.</li>
+              <li>비거리 늘리는 법은 힘보다 효율이 중요합니다. 지면 반력과 코어 회전 타이밍을 맞추면 슬라이스 교정에도 도움이 됩니다.</li>
+            </ul>
+          </section>
+          <section class="space-y-2">
+            <h3 class="text-base font-semibold text-emerald-600">자주 묻는 질문 (FAQ)</h3>
+            <ul class="list-disc pl-5 text-sm text-slate-600 leading-6 space-y-1">
+              <li>Q. 골프 정산 시 유류비는 어떻게 계산하나요? A. 팀별 로컬룰로 운전자 부담을 줄이는 기준을 먼저 정한 뒤 1/N에 반영합니다.</li>
+              <li>Q. 7번 아이언 평균 비거리는 얼마인가요? A. 일반적으로 남성 130~140m, 여성 80~100m 구간을 기준으로 많이 봅니다.</li>
+              <li>Q. PWA 설치 방법은 무엇인가요? A. 하단 설치 안내 배너에서 설치를 누르면 앱처럼 홈 화면에 추가해 사용할 수 있습니다.</li>
+              <li>Q. 골프 정산 방법에서 캐디비와 카트비는 어떻게 나누나요? A. 기본은 동일 인원 1/N이며, 팀 합의에 따라 라운드업 단위를 맞춥니다.</li>
+            </ul>
+          </section>
+          <section class="space-y-2">
+            <h3 class="text-base font-semibold text-emerald-600">의견 보내기 및 문의</h3>
+            <p class="text-sm text-slate-600 leading-6">
+              골프 앱 피드백, 홀인원 업데이트 제안, 제휴 문의는 아래 이메일로 보내주세요. 사용자 의견을 반영해 기능과
+              사용성을 지속적으로 개선하고 있습니다.
+            </p>
+            <a href="mailto:jsmjota@naver.com" class="text-sm text-emerald-600 underline underline-offset-2">jsmjota@naver.com</a>
+          </section>
+          </div>
+        </section>
+      </main>
+      <footer class="pt-3 pb-1 text-center space-y-1">
+        <p class="text-[11px] text-slate-400">Copyright 2026 Hole In One. All rights reserved.</p>
+        <a href="./privacy.html" class="text-[11px] text-slate-400 hover:text-emerald-600 transition-colors">Privacy Policy</a>
+      </footer>
+      </div>
+    </div>
+
+    <nav
+      class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-md bg-white rounded-3xl shadow-sm border border-slate-100 px-2 py-2"
+      aria-label="하단 네비게이션"
+    >
+      <div class="grid grid-cols-3 gap-1">
+        <button
+          data-tab-target="tab-calc"
+          class="tab-btn rounded-2xl px-3 py-2 text-sm font-medium text-emerald-600 bg-emerald-50 transition"
+        >
+          💸 정산기
+        </button>
+        <button
+          data-tab-target="tab-distance"
+          class="tab-btn rounded-2xl px-3 py-2 text-sm font-medium text-slate-500 transition"
+        >
+          🏌️ 비거리
+        </button>
+        <button
+          data-tab-target="tab-quiz"
+          class="tab-btn rounded-2xl px-3 py-2 text-sm font-medium text-slate-500 transition"
+        >
+          📝 퀴즈
+        </button>
+      </div>
+    </nav>
+
+    <div
+      id="installBanner"
+      class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md rounded-3xl bg-white border border-slate-200 shadow-sm px-4 py-3"
+      role="status"
+      aria-live="polite"
+    >
+      <p class="text-sm text-slate-700">앱으로 설치해서 편하게 사용하기</p>
+      <div class="mt-2 flex gap-2">
+        <button
+          id="installNow"
+          class="flex-1 rounded-2xl bg-emerald-600 text-white py-2 text-sm font-medium active:scale-[0.99] transition"
+        >
+          설치하기
+        </button>
+        <button id="installLater" class="rounded-2xl bg-slate-100 text-slate-600 px-3 py-2 text-sm">나중에</button>
+      </div>
+    </div>
+    <div
+      id="updateToast"
+      class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md rounded-3xl bg-white border border-emerald-200 shadow-sm px-4 py-3"
+      role="status"
+      aria-live="polite"
+    >
+      <p class="text-sm text-slate-700">새 버전이 준비됐어요. 지금 업데이트할까요?</p>
+      <div class="mt-2 flex gap-2">
+        <button
+          id="updateNow"
+          class="flex-1 rounded-2xl bg-emerald-600 text-white py-2 text-sm font-medium active:scale-[0.99] transition"
+        >
+          지금 업데이트
+        </button>
+        <button id="updateLater" class="rounded-2xl bg-slate-100 text-slate-600 px-3 py-2 text-sm">나중에</button>
+      </div>
+    </div>
+
+    <script>
+      const state = {
+        calc: {
+          people: 4,
+          caddie: 150000,
+          cart: 100000,
+          meal: 0,
+          extra: 0,
+        },
+        quiz: {
+          current: 0,
+          score: 0,
+          finished: false,
+        },
+      };
+
+      const quizQuestions = [
+        { q: "티샷 순서를 기다릴 때 가장 올바른 행동은?", c: ["앞으로 나가 연습 스윙", "조용히 대기하고 시야 밖에 서기", "동반자 스윙 중 대화"], a: 1 },
+        { q: "그린 위에서 지켜야 할 매너는?", c: ["퍼팅 라인 밟기", "빠르게 달리기", "타인의 퍼팅 라인 피하기"], a: 2 },
+        { q: "벙커샷 후 해야 할 일은?", c: ["그대로 나온다", "벙커 정리", "클럽만 닦는다"], a: 1 },
+        { q: "슬로우 플레이를 줄이는 방법은?", c: ["볼 찾기 10분", "미리 클럽 선택", "계속 연습 스윙"], a: 1 },
+        { q: "동반자 샷 직전 가장 좋은 태도는?", c: ["폰 보기", "움직임 멈추고 조용히", "뒤에서 농담"], a: 1 },
+        { q: "디봇이 생겼다면?", c: ["무시한다", "흙으로 메운다", "캐디에게만 말한다"], a: 1 },
+        { q: "카트 주행 시 주의사항은?", c: ["그린 가까이 진입", "지정 구역 주행", "페어웨이 자유 진입"], a: 1 },
+        { q: "OB 가능성이 높을 때 권장 행동은?", c: ["프로비저널 볼 선언", "그냥 걷기", "뒤 팀 기다리게 하기"], a: 0 },
+        { q: "타수 계산은 언제 확인하는 것이 좋은가?", c: ["홀 끝난 직후", "라운드 끝나고 기억으로", "집에서"], a: 0 },
+        { q: "동반자의 좋은 샷에는?", c: ["무반응", "가벼운 칭찬", "비교 발언"], a: 1 },
+        { q: "퍼팅 라인에서 그림자 처리 방법은?", c: ["신경 안 씀", "가능하면 가리지 않기", "바로 앞에 선다"], a: 1 },
+        { q: "티잉구역에서 볼 위치는?", c: ["티마커 앞", "티마커 뒤 두 클럽 길이", "아무 데나"], a: 1 },
+        { q: "분실구를 찾는 최대 권장 시간은?", c: ["약 3분", "약 10분", "무제한"], a: 0 },
+        { q: "그린에서 깃대를 다룰 때는?", c: ["던진다", "조심히 내려놓는다", "그린 위 끌고 간다"], a: 1 },
+        { q: "연습 스윙으로 잔디를 훼손했다면?", c: ["그냥 간다", "즉시 정리", "캐디 탓"], a: 1 },
+        { q: "벙커 정리 도구는 사용 후?", c: ["벙커 안", "지정 위치", "카트 위 방치"], a: 1 },
+        { q: "뒤 팀이 빠르면?", c: ["절대 양보 안 함", "상황 보고 플레이 스루 배려", "더 천천히 진행"], a: 1 },
+        { q: "코스 내 큰 소음은?", c: ["괜찮다", "샷 방해되므로 자제", "재미로 필요"], a: 1 },
+        { q: "컨시드 처리 시 가장 중요한 것은?", c: ["모호하게 말하기", "명확히 의사 전달", "아무 말 안 하기"], a: 1 },
+        { q: "비 오는 날 카트 도로 외 진입은?", c: ["더 쉽게 진입", "코스 보호 위해 자제", "상관없음"], a: 1 },
+        { q: "동반자 조언은 언제?", c: ["원치 않아도 계속", "요청 시 간단히", "스윙 중 바로"], a: 1 },
+        { q: "스코어가 나빠졌을 때 태도는?", c: ["장비 탓", "감정 조절", "동반자 비난"], a: 1 },
+        { q: "티샷 준비가 안 됐을 때?", c: ["계속 지연", "빠르게 준비 후 진행", "순서 무시"], a: 1 },
+        { q: "볼마크를 발견하면?", c: ["내 것만 수리", "가능하면 함께 수리", "그대로 둔다"], a: 1 },
+        { q: "공동 비용 정산의 핵심은?", c: ["대충 나누기", "항목을 투명하게 공유", "한 사람에게 몰기"], a: 1 },
+        { q: "라운드 중 휴대폰 사용은?", c: ["항상 큰 소리 통화", "필요 시 조용히", "영상 시청"], a: 1 },
+        { q: "클럽하우스 예절로 맞는 것은?", c: ["젖은 신발로 실내 활보", "기본 복장과 질서 준수", "큰 소리로 떠들기"], a: 1 },
+        { q: "캐디와의 소통에서 중요한 점은?", c: ["지시만 한다", "존중하는 말투", "무시한다"], a: 1 },
+        { q: "초보 동반자에게 필요한 태도는?", c: ["핀잔 주기", "격려와 배려", "속도만 재촉"], a: 1 },
+        { q: "라운드 종료 후 가장 좋은 마무리는?", c: ["바로 해산", "감사 인사와 정산 확인", "불만만 말하기"], a: 1 },
+      ];
+
+      const $ = (id) => document.getElementById(id);
+
+      const el = {
+        people: $("people"),
+        caddie: $("caddie"),
+        cart: $("cart"),
+        meal: $("meal"),
+        extra: $("extra"),
+        extraItems: $("extraItems"),
+        addExtraItem: $("addExtraItem"),
+        perPerson: $("perPerson"),
+        totalAmount: $("totalAmount"),
+        copyKakao: $("copyKakao"),
+        copyMsg: $("copyMsg"),
+        historyList: $("historyList"),
+        clearHistory: $("clearHistory"),
+        gender: $("gender"),
+        age: $("age"),
+        distance: $("distance"),
+        diagnoseBtn: $("diagnoseBtn"),
+        animatedDistance: $("animatedDistance"),
+        gradeBadge: $("gradeBadge"),
+        diagnosisText: $("diagnosisText"),
+        quizArea: $("quizArea"),
+        quizProgress: $("quizProgress"),
+        installBanner: $("installBanner"),
+        installNow: $("installNow"),
+        installLater: $("installLater"),
+        updateToast: $("updateToast"),
+        updateNow: $("updateNow"),
+        updateLater: $("updateLater"),
+      };
+      let deferredInstallPrompt = null;
+      let waitingWorker = null;
+
+      const formatWon = (n) => `${Math.round(n).toLocaleString("ko-KR")}원`;
+      const safeNum = (v) => Number(v) || 0;
+      let extraItemSeq = 0;
+
+      function getCalcHistory() {
+        try {
+          return JSON.parse(localStorage.getItem("golfCalcHistory") || "[]");
+        } catch {
+          return [];
+        }
+      }
+
+      function setCalcHistory(data) {
+        localStorage.setItem("golfCalcHistory", JSON.stringify(data));
+      }
+
+      function renderHistory() {
+        const list = getCalcHistory();
+        if (!list.length) {
+          el.historyList.innerHTML = '<li class="text-slate-400">아직 저장된 정산 기록이 없습니다.</li>';
+          return;
+        }
+        el.historyList.innerHTML = list
+          .map(
+            (item) =>
+              `<li class="rounded-2xl bg-slate-50 px-3 py-2">` +
+              `<div class="flex justify-between"><span>${item.date}</span><strong class="text-emerald-600">${formatWon(item.perPerson)}</strong></div>` +
+              `<div class="text-xs text-slate-500 mt-0.5">총액 ${formatWon(item.total)} · ${item.people}인</div>` +
+              `</li>`
+          )
+          .join("");
+      }
+
+      function getDynamicExtraRows() {
+        return Array.from(el.extraItems.querySelectorAll(".extra-item-row")).map((row, idx) => {
+          const nameInput = row.querySelector(".extra-item-name");
+          const amountInput = row.querySelector(".extra-item-input");
+          const rawName = (nameInput.value || "").trim();
+          const name = rawName || `추가항목${idx + 1}`;
+          const amount = Math.max(0, safeNum(amountInput.value));
+          return { name, amount };
+        });
+      }
+
+      function calculateBill(save = false) {
+        state.calc.people = Math.max(1, safeNum(el.people.value));
+        state.calc.caddie = Math.max(0, safeNum(el.caddie.value));
+        state.calc.cart = Math.max(0, safeNum(el.cart.value));
+        state.calc.meal = Math.max(0, safeNum(el.meal.value));
+        state.calc.extra = Math.max(0, safeNum(el.extra.value));
+        const dynamicExtraTotal = getDynamicExtraRows().reduce((sum, row) => sum + row.amount, 0);
+
+        const total = state.calc.caddie + state.calc.cart + state.calc.meal + state.calc.extra + dynamicExtraTotal;
+        const per = total / state.calc.people;
+        el.perPerson.textContent = formatWon(per);
+        el.totalAmount.textContent = `총액 ${formatWon(total)}`;
+
+        if (save) {
+          const now = new Date();
+          const stamp = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, "0")}.${String(
+            now.getDate()
+          ).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+          const records = getCalcHistory();
+          records.unshift({ date: stamp, people: state.calc.people, total, perPerson: per });
+          setCalcHistory(records.slice(0, 12));
+          renderHistory();
+        }
+
+        return { total, per };
+      }
+
+      async function copyShareText() {
+        const { total, per } = calculateBill(true);
+        const dynamicRows = getDynamicExtraRows();
+        const dynamicExtraTotal = dynamicRows.reduce((sum, row) => sum + row.amount, 0);
+        const dynamicLines =
+          dynamicRows.length > 0
+            ? dynamicRows.map((row) => `   - ${row.name}: ${formatWon(row.amount)}`).join("\n") + "\n"
+            : "";
+        const text =
+          `⛳ 골프 라운딩 정산서\n\n` +
+          `👥 인원: ${state.calc.people}명\n` +
+          `🧢 캐디비: ${formatWon(state.calc.caddie)}\n` +
+          `🚙 카트비: ${formatWon(state.calc.cart)}\n` +
+          `🍚 식사비: ${formatWon(state.calc.meal)}\n` +
+          `🧾 기타비용: ${formatWon(state.calc.extra)}\n` +
+          (dynamicLines ? `➕ 추가 항목\n${dynamicLines}` : "") +
+          `➕ 추가 항목 합계: ${formatWon(dynamicExtraTotal)}\n` +
+          `💰 총액: ${formatWon(total)}\n` +
+          `✅ 1인당: ${formatWon(per)}\n\n` +
+          `좋은 라운드였어요! 다음에도 즐골해요 🙌`;
+
+        try {
+          await navigator.clipboard.writeText(text);
+          el.copyMsg.textContent = "정산서 텍스트가 복사되었습니다.";
+        } catch {
+          el.copyMsg.textContent = "복사에 실패했습니다. 브라우저 권한을 확인해주세요.";
+        }
+      }
+
+      function diagnoseDistance() {
+        const gender = el.gender.value;
+        const age = Math.max(1, safeNum(el.age.value));
+        const dist = Math.max(0, safeNum(el.distance.value));
+        const base = gender === "male" ? { low: 130, high: 140 } : { low: 80, high: 100 };
+
+        let grade = "";
+        let style = "";
+        if (dist > base.high + 10) {
+          grade = "장타자";
+          style = "bg-emerald-100 text-emerald-700";
+        } else if (dist >= base.low && dist <= base.high + 10) {
+          grade = "평균";
+          style = "bg-blue-100 text-blue-700";
+        } else {
+          grade = "연습 필요";
+          style = "bg-amber-100 text-amber-700";
+        }
+
+        const ageMsg =
+          age >= 50 ? "연령대 대비 꾸준한 유연성 훈련을 병행하면 더 좋아집니다." : "리듬과 임팩트 안정화로 추가 향상을 기대할 수 있습니다.";
+
+        animateNumber(el.animatedDistance, dist, 800);
+        el.gradeBadge.className = `inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${style}`;
+        el.gradeBadge.textContent = grade;
+        el.diagnosisText.textContent = `${gender === "male" ? "남성" : "여성"} 평균 구간(${base.low}~${base.high}m) 대비 ${grade} 등급입니다. ${ageMsg}`;
+      }
+
+      function animateNumber(node, target, duration) {
+        const start = Number(node.textContent) || 0;
+        const diff = target - start;
+        const startTime = performance.now();
+        function frame(now) {
+          const progress = Math.min((now - startTime) / duration, 1);
+          node.textContent = Math.round(start + diff * (1 - Math.pow(1 - progress, 3)));
+          if (progress < 1) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
+
+      function renderQuiz() {
+        const { current, score, finished } = state.quiz;
+        if (finished) {
+          const total = quizQuestions.length;
+          const pct = Math.round((score / total) * 100);
+          let tier = "백돌이";
+          if (pct >= 90) tier = "싱글";
+          else if (pct >= 70) tier = "보기플레이어";
+
+          el.quizArea.innerHTML = `
+            <div class="rounded-2xl bg-emerald-50 p-4">
+              <p class="text-sm text-slate-600">당신의 골프 매너 점수</p>
+              <p class="text-3xl font-bold text-emerald-600 mt-1">${score} / ${total}</p>
+              <p class="mt-2 inline-flex rounded-full bg-white px-3 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200">${tier}</p>
+              <p class="text-sm text-slate-600 mt-3">매너 실력은 반복으로 완성됩니다. 다음 라운드에서 더 멋진 플레이를 보여주세요.</p>
+              <button id="restartQuiz" class="mt-4 w-full rounded-2xl bg-emerald-600 text-white py-2.5 font-medium">다시 풀기</button>
+            </div>
+          `;
+          const restartBtn = $("restartQuiz");
+          restartBtn.addEventListener("click", () => {
+            state.quiz.current = 0;
+            state.quiz.score = 0;
+            state.quiz.finished = false;
+            renderQuiz();
+          });
+          el.quizProgress.style.width = "100%";
+          return;
+        }
+
+        const item = quizQuestions[current];
+        const progress = Math.round((current / quizQuestions.length) * 100);
+        el.quizProgress.style.width = `${progress}%`;
+        el.quizArea.innerHTML = `
+          <div class="space-y-3">
+            <p class="text-xs text-slate-500">문제 ${current + 1} / ${quizQuestions.length}</p>
+            <p class="text-base font-medium text-slate-800">${item.q}</p>
+            <div class="space-y-2">
+              ${item.c
+                .map(
+                  (choice, idx) =>
+                    `<button data-idx="${idx}" class="quiz-choice w-full text-left rounded-2xl border border-slate-200 px-4 py-2.5 hover:border-emerald-300 transition">${choice}</button>`
+                )
+                .join("")}
+            </div>
+          </div>
+        `;
+
+        document.querySelectorAll(".quiz-choice").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-idx"));
+            if (idx === item.a) state.quiz.score += 1;
+            state.quiz.current += 1;
+            if (state.quiz.current >= quizQuestions.length) {
+              state.quiz.finished = true;
+            }
+            renderQuiz();
+          });
+        });
+      }
+
+      function bindTabs() {
+        const tabs = document.querySelectorAll(".tab-btn");
+        const panels = document.querySelectorAll(".tab-panel");
+        tabs.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = btn.getAttribute("data-tab-target");
+            panels.forEach((panel) => panel.classList.remove("active"));
+            tabs.forEach((tab) => {
+              tab.classList.remove("text-emerald-600", "bg-emerald-50");
+              tab.classList.add("text-slate-500");
+            });
+            document.getElementById(target).classList.add("active");
+            btn.classList.remove("text-slate-500");
+            btn.classList.add("text-emerald-600", "bg-emerald-50");
+          });
+        });
+      }
+
+      function buildInlineManifest() {
+        const svgIcon = encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#f8fafc"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-size="250">⛳</text></svg>`
+        );
+        const iconDataUrl = `data:image/svg+xml,${svgIcon}`;
+        const manifest = {
+          name: "홀인원 - 골프 유틸리티 앱",
+          short_name: "홀인원",
+          start_url: "./index.html",
+          scope: "./",
+          display: "standalone",
+          background_color: "#f8fafc",
+          theme_color: "#f8fafc",
+          description: "골프 정산, 비거리 진단, 에티켓 퀴즈를 제공하는 웹앱",
+          icons: [
+            { src: iconDataUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+            { src: iconDataUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" },
+          ],
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const manifestUrl = URL.createObjectURL(blob);
+        const manifestLink = $("manifestLink");
+        manifestLink.setAttribute("href", manifestUrl);
+      }
+
+      async function registerServiceWorker() {
+        if (!("serviceWorker" in navigator)) return;
+        try {
+          const registration = await navigator.serviceWorker.register("./sw.js");
+
+          if (registration.waiting) {
+            showUpdateToast(registration.waiting);
+          }
+
+          registration.addEventListener("updatefound", () => {
+            const newWorker = registration.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener("statechange", () => {
+              if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+                showUpdateToast(newWorker);
+              }
+            });
+          });
+
+          // 자동 버전 갱신 체크
+          setInterval(() => {
+            registration.update();
+          }, 60 * 1000);
+
+          document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") registration.update();
+          });
+
+          navigator.serviceWorker.addEventListener("controllerchange", () => {
+            window.location.reload();
+          });
+        } catch (error) {
+          console.error("서비스워커 등록 실패:", error);
+        }
+      }
+
+      function showUpdateToast(worker) {
+        waitingWorker = worker;
+        el.updateToast.classList.remove("hidden");
+      }
+
+      function setupUpdateToast() {
+        el.updateNow.addEventListener("click", () => {
+          if (!waitingWorker) return;
+          waitingWorker.postMessage({ type: "SKIP_WAITING" });
+          el.updateToast.classList.add("hidden");
+        });
+
+        el.updateLater.addEventListener("click", () => {
+          el.updateToast.classList.add("hidden");
+        });
+      }
+
+      function setupInstallPrompt() {
+        const dismissed = localStorage.getItem("pwaInstallBannerDismissed") === "1";
+        const isStandalone =
+          window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+        if (dismissed || isStandalone) return;
+
+        window.addEventListener("beforeinstallprompt", (event) => {
+          event.preventDefault();
+          deferredInstallPrompt = event;
+          el.installBanner.classList.remove("hidden");
+        });
+
+        window.addEventListener("appinstalled", () => {
+          deferredInstallPrompt = null;
+          el.installBanner.classList.add("hidden");
+          localStorage.removeItem("pwaInstallBannerDismissed");
+        });
+
+        el.installNow.addEventListener("click", async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          el.installBanner.classList.add("hidden");
+        });
+
+        el.installLater.addEventListener("click", () => {
+          localStorage.setItem("pwaInstallBannerDismissed", "1");
+          el.installBanner.classList.add("hidden");
+        });
+      }
+
+      function setupFaqAccordions() {
+        document.querySelectorAll(".faq-toggle").forEach((button) => {
+          button.addEventListener("click", () => {
+            const answer = button.parentElement.querySelector(".faq-answer");
+            const icon = button.querySelector(".faq-icon");
+            const expanded = button.getAttribute("aria-expanded") === "true";
+
+            button.setAttribute("aria-expanded", String(!expanded));
+            answer.classList.toggle("hidden", expanded);
+            icon.textContent = expanded ? "+" : "−";
+          });
+        });
+      }
+
+      function setupSeoAccordion() {
+        const toggle = document.getElementById("seoAccordionToggle");
+        const body = document.getElementById("seoAccordionBody");
+        const icon = document.getElementById("seoAccordionIcon");
+        if (!toggle || !body || !icon) return;
+
+        toggle.addEventListener("click", () => {
+          const expanded = toggle.getAttribute("aria-expanded") === "true";
+          toggle.setAttribute("aria-expanded", String(!expanded));
+          body.classList.toggle("hidden", expanded);
+          icon.textContent = expanded ? "+" : "−";
+        });
+      }
+
+      function addExtraItemField() {
+        extraItemSeq += 1;
+        const row = document.createElement("div");
+        row.className = "extra-item-row flex items-center gap-2";
+        row.innerHTML = `
+          <input
+            type="text"
+            value=""
+            placeholder="항목명 (예: 유류비)"
+            aria-label="추가 항목명 ${extraItemSeq}"
+            class="extra-item-name w-36 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-200"
+          />
+          <input
+            type="number"
+            min="0"
+            value="0"
+            placeholder="금액"
+            aria-label="추가 비용 ${extraItemSeq}"
+            class="extra-item-input flex-1 min-w-0 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-200"
+          />
+          <button type="button" class="remove-extra-item h-8 w-8 rounded-full bg-slate-100 text-slate-500 text-sm leading-none">-</button>
+        `;
+        el.extraItems.appendChild(row);
+        const nameInput = row.querySelector(".extra-item-name");
+        const input = row.querySelector(".extra-item-input");
+        const removeButton = row.querySelector(".remove-extra-item");
+        nameInput.addEventListener("input", () => calculateBill(false));
+        input.addEventListener("input", () => calculateBill(false));
+        removeButton.addEventListener("click", () => {
+          row.remove();
+          calculateBill(false);
+        });
+      }
+
+      function init() {
+        buildInlineManifest();
+        registerServiceWorker();
+        setupInstallPrompt();
+        setupUpdateToast();
+        setupFaqAccordions();
+        setupSeoAccordion();
+        bindTabs();
+
+        [el.people, el.caddie, el.cart, el.meal, el.extra].forEach((input) => {
+          input.addEventListener("input", () => calculateBill(false));
+        });
+        el.addExtraItem.addEventListener("click", addExtraItemField);
+        el.copyKakao.addEventListener("click", copyShareText);
+        el.clearHistory.addEventListener("click", () => {
+          localStorage.removeItem("golfCalcHistory");
+          renderHistory();
+          el.copyMsg.textContent = "정산 기록이 삭제되었습니다.";
+        });
+
+        el.diagnoseBtn.addEventListener("click", diagnoseDistance);
+
+        calculateBill(false);
+        renderHistory();
+        renderQuiz();
+      }
+
+      init();
+    </script>
+  </body>
+</html>
