@@ -713,12 +713,13 @@
             회원가입, 전화번호, 주민등록번호와 같은 민감한 개인정보를 별도로 수집하지 않습니다.
           </p>
           <p>
-            정산 기록과 사용자 설정 정보는 이용자의 기기 내 저장소(localStorage)에만 보관되며,
-            브라우저 기록 삭제 또는 서비스 내 기록 삭제 기능으로 언제든지 제거할 수 있습니다.
-          </p>
-          <p>
             개인정보 관련 문의:
             <a href="mailto:jsmjota@naver.com" class="text-emerald-600 underline underline-offset-2">jsmjota@naver.com</a>
+          </p>
+          <p>
+            자세한 정책은
+            <a href="/privacy" class="text-emerald-600 underline underline-offset-2">개인정보처리방침 전문</a>
+            을 확인해 주세요.
           </p>
         </div>
       </div>
@@ -817,6 +818,27 @@
       const safeNum = (v) => Number(v) || 0;
       let extraItemSeq = 0;
 
+      async function shareOrCopy({ title, text, url, messageNode, successShare, successCopy }) {
+        if (navigator.share) {
+          try {
+            await navigator.share({ title, text, url });
+            messageNode.textContent = successShare;
+            return;
+          } catch (error) {
+            if (error && error.name === "AbortError") {
+              messageNode.textContent = "공유가 취소되었습니다.";
+              return;
+            }
+          }
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+          messageNode.textContent = successCopy;
+        } catch {
+          messageNode.textContent = "복사에 실패했습니다. 브라우저 권한을 확인해주세요.";
+        }
+      }
+
       function getCalcHistory() {
         try {
           return JSON.parse(localStorage.getItem("golfCalcHistory") || "[]");
@@ -908,29 +930,14 @@
           `좋은 라운드였어요! 다음에도 즐골해요 🙌\n` +
           `정산기 바로가기 👉 ${shareUrl}`;
 
-        if (navigator.share) {
-          try {
-            await navigator.share({
-              title: shareTitle,
-              text,
-              url: shareUrl,
-            });
-            el.copyMsg.textContent = "공유창을 열었습니다.";
-            return;
-          } catch (error) {
-            if (error && error.name === "AbortError") {
-              el.copyMsg.textContent = "공유가 취소되었습니다.";
-              return;
-            }
-          }
-        }
-
-        try {
-          await navigator.clipboard.writeText(text);
-          el.copyMsg.textContent = "공유 시트를 지원하지 않아 텍스트를 복사했습니다.";
-        } catch {
-          el.copyMsg.textContent = "복사에 실패했습니다. 브라우저 권한을 확인해주세요.";
-        }
+        await shareOrCopy({
+          title: shareTitle,
+          text,
+          url: shareUrl,
+          messageNode: el.copyMsg,
+          successShare: "공유창을 열었습니다.",
+          successCopy: "공유 시트를 지원하지 않아 텍스트를 복사했습니다.",
+        });
       }
 
       async function copyDistanceShareText() {
@@ -949,31 +956,14 @@
           `코멘트: ${diagnosis}\n\n` +
           `나도 진단해보기 👉 ${shareUrl}`;
 
-        // 모바일 공유 시트를 우선 사용하고, 미지원 환경은 클립보드 복사로 폴백합니다.
-        if (navigator.share) {
-          try {
-            await navigator.share({
-              title: shareTitle,
-              text,
-              url: shareUrl,
-            });
-            el.distanceCopyMsg.textContent = "공유창을 열었습니다.";
-            return;
-          } catch (error) {
-            // 사용자가 공유를 취소한 경우에는 별도 오류 메시지를 보여주지 않습니다.
-            if (error && error.name === "AbortError") {
-              el.distanceCopyMsg.textContent = "공유가 취소되었습니다.";
-              return;
-            }
-          }
-        }
-
-        try {
-          await navigator.clipboard.writeText(text);
-          el.distanceCopyMsg.textContent = "공유 시트를 지원하지 않아 텍스트를 복사했습니다.";
-        } catch {
-          el.distanceCopyMsg.textContent = "복사에 실패했습니다. 브라우저 권한을 확인해주세요.";
-        }
+        await shareOrCopy({
+          title: shareTitle,
+          text,
+          url: shareUrl,
+          messageNode: el.distanceCopyMsg,
+          successShare: "공유창을 열었습니다.",
+          successCopy: "공유 시트를 지원하지 않아 텍스트를 복사했습니다.",
+        });
       }
 
       function diagnoseDistance() {

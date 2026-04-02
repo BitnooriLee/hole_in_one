@@ -2,7 +2,7 @@ User-agent: *
 Allow: /
 
 # Core pages
-Allow: /index.html
-Allow: /privacy.html
+Allow: /guide
+Allow: /privacy
 
 Sitemap: https://holeinone-tau.vercel.app/sitemap.xml

@@ -16,4 +16,5 @@
 
 - `index.html` : 메인 앱 (UI + 로직)
 - `sw.js` : 서비스워커 (오프라인 캐시/업데이트)
-- `privacy.html` : 개인정보처리방침
+- `privacy/index.html` : 개인정보처리방침
+- `guide/index.html` : 검색/가이드 전용 콘텐츠
